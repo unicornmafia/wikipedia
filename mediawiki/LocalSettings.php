@@ -61,7 +61,7 @@ $wgGroupPermissions['user']['edit'] = true;
 ## Search: no full-text index yet (needs CirrusSearch/Elasticsearch).
 ## Title "go" search still works; full-text searches go to the Kiwix mirror.
 $wgDisableTextSearch = true;
-$wgSearchForwardUrl = "http://10.10.0.10:8888/search?books.name=wikipedia_en_all_maxi_2026-08&pattern=$1";
+$wgSearchForwardUrl = "$wgServer/search?books.name=wikipedia_en_all_maxi_2026-08&pattern=$1";
 
 ## Skin
 wfLoadSkin( 'Vector' );
