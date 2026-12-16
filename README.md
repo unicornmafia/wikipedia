@@ -1,7 +1,8 @@
 # Wikipedia mirror on MediaWiki
 
 A full MediaWiki copy of English Wikipedia (current revisions only, no history), on the
-swarm, LAN only: **http://10.10.0.10:8889/wiki/**. The read-only Kiwix mirror is separate
+swarm: **https://wikipedia.marshbot.com** (public, through the nginx proxy on macross) or
+**http://10.10.0.10:8889/wiki/** on the LAN. The read-only Kiwix mirror is separate
 (`swarm-infra/home.yml`, port 8888).
 
 ## Layout
