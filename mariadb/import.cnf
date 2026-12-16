@@ -1,0 +1,7 @@
+# Import-only settings: fast but NOT crash-safe. After the import finishes,
+# remove the zz-import.cnf mount from wiki.yml and redeploy (see README).
+[mysqld]
+innodb_buffer_pool_size        = 20G
+innodb_flush_log_at_trx_commit = 0
+innodb_doublewrite             = 0
+innodb_autoinc_lock_mode       = 2

@@ -1,0 +1,11 @@
+[mysqld]
+character-set-server     = binary
+skip-name-resolve
+max_allowed_packet       = 1G
+innodb_buffer_pool_size  = 16G
+innodb_log_file_size     = 4G
+innodb_io_capacity       = 2000
+# Big index builds sort here (HDD, sequential) instead of the container's root fs.
+tmpdir                   = /dbtmp
+innodb_tmpdir            = /dbtmp
+secure_file_priv         = /stage

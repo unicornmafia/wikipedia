@@ -1,0 +1,5 @@
+# Separate git repositories (see README)
+/mediawiki/extensions/WikiHiero/
+/WikiHiero-unicode/
+# Timestamped backups
+*.bak-*

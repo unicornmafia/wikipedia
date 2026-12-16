@@ -1,0 +1,7 @@
+/* Template and Lua errors on this mirror are almost all "no Wikidata data"
+   (missing coordinates, official website, taxon IDs...). Hide them.
+   Real citation errors (.cs1-visible-error) are left alone: Wikipedia shows them too. */
+.mw-parser-output .error,
+.mw-parser-output .scribunto-error {
+	display: none;
+}

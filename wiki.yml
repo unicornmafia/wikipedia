@@ -1,0 +1,104 @@
+version: "3.8"
+
+# Wikipedia mirror on MediaWiki (method 3): http://10.10.0.10:8889 on the LAN,
+# public at https://wikipedia.marshbot.com via the nginx reverse proxy on macross.
+# Deploy from myrrdin:  docker stack deploy -c ~/src/wiki/wiki.yml wiki
+# Everything is pinned to myrrdin: the database lives on its SSD (/srv/wikidb) and NAS drive.
+# WIKI_DB_DIR overrides the SSD data dir (used for test runs).
+
+services:
+
+  db:
+    image: mariadb:11.8
+    user: "1000:1000"            # thomas owns the data dirs on both disks
+    environment:
+      MARIADB_DATABASE: wiki
+      MARIADB_USER: wiki
+      MARIADB_PASSWORD_FILE: /run/secrets/wiki_db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/wiki_db_root_password
+    secrets: [wiki_db_password, wiki_db_root_password]
+    volumes:
+      - type: bind                # SSD: hot tables (page, revision, categorylinks, ...)
+        source: ${WIKI_DB_DIR:-/srv/wikidb/mysql}
+        target: /var/lib/mysql
+      - type: bind                # HDD: bulky tables (text, pagelinks, ...) via DATA DIRECTORY
+        source: ${WIKI_HDD_DIR:-/mnt/nas/mediawiki/db-hdd}
+        target: /mnt/nas/mediawiki/db-hdd
+      - type: bind                # HDD: sort files for index builds
+        source: /mnt/nas/mediawiki/db-tmp
+        target: /dbtmp
+      - type: bind                # TSV files for LOAD DATA INFILE
+        source: ${WIKI_STAGE_DIR:-/mnt/nas/mediawiki/stage}
+        target: /stage
+        read_only: true
+      - type: bind
+        source: /home/thomas/src/wiki/mariadb/wiki.cnf
+        target: /etc/mysql/conf.d/wiki.cnf
+        read_only: true
+      # During a (re)import, also mount mariadb/import.cnf at /etc/mysql/conf.d/zz-import.cnf
+      # (faster, not crash-safe); remove it again afterwards.
+    stop_grace_period: 5m        # let InnoDB shut down cleanly
+    deploy:
+      replicas: 1
+      resources:
+        limits: { memory: 22G }
+      restart_policy: { condition: any, delay: 10s }
+      placement:
+        constraints: [node.hostname == myrrdin]
+
+  mediawiki:
+    image: 127.0.0.1:5000/mediawiki-hierofont:1.47   # mediawiki:1.47 + Python venv for HieroFont (hierofont-image/)
+    ports:
+      - "8889:80"
+    secrets: [wiki_db_password, wiki_secret_key]
+    volumes:
+      - type: bind
+        source: /home/thomas/src/wiki/mediawiki/LocalSettings.php
+        target: /var/www/html/LocalSettings.php
+        read_only: true
+      - type: bind
+        source: /home/thomas/src/wiki/mediawiki/apache-wiki.conf
+        target: /etc/apache2/conf-enabled/wiki.conf
+        read_only: true
+      - type: bind
+        source: /home/thomas/src/wiki/mediawiki/php-wiki.ini
+        target: /usr/local/etc/php/conf.d/wiki.ini
+        read_only: true
+      - type: bind
+        source: /home/thomas/src/wiki/import
+        target: /import
+        read_only: true
+      - type: bind                # not bundled with the image; renders <hiero> tags
+        source: /home/thomas/src/wiki/mediawiki/extensions/WikiHiero
+        target: /var/www/html/extensions/WikiHiero
+        read_only: true
+      - type: bind                # ours: stand-ins for mw.wikibase and {{#coordinates:}}
+        source: /home/thomas/src/wiki/mediawiki/extensions/MirrorStubs
+        target: /var/www/html/extensions/MirrorStubs
+        read_only: true
+      - type: bind                # HieroFont extension (per-page hieroglyph web fonts)
+        source: /home/thomas/src/HieroFont
+        target: /var/www/html/extensions/HieroFont
+        read_only: true
+      - type: bind                # HieroFont output: fonts + manifests, owned by www-data (33)
+        source: /srv/wikidb/hierofont
+        target: /var/www/html/images/hierofont
+    deploy:
+      replicas: 1
+      resources:
+        limits: { cpus: "3.0", memory: 4G }
+      restart_policy: { condition: any, delay: 10s }
+      placement:
+        constraints: [node.hostname == myrrdin]
+
+networks:
+  default:
+    attachable: true
+
+secrets:
+  wiki_db_password:
+    external: true
+  wiki_db_root_password:
+    external: true
+  wiki_secret_key:
+    external: true

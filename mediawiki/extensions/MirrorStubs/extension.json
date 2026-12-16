@@ -1,0 +1,35 @@
+{
+	"name": "MirrorStubs",
+	"description": "Stand-ins for Wikimedia-only features that enwiki's templates call: mw.wikibase (Wikidata, always empty) and {{#coordinates:}} (GeoData, outputs nothing). Also hides template/Lua error messages, which here mostly mean 'no Wikidata data'.",
+	"license-name": "GPL-2.0-or-later",
+	"type": "parserhook",
+	"requires": {
+		"MediaWiki": ">= 1.43"
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\MirrorStubs\\": "includes/"
+	},
+	"ExtensionMessagesFiles": {
+		"MirrorStubsMagic": "MirrorStubs.i18n.magic.php"
+	},
+	"Hooks": {
+		"ParserFirstCallInit": "main",
+		"ScribuntoExternalLibraries": "main",
+		"BeforePageDisplay": "main"
+	},
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\MirrorStubs\\Hooks"
+		}
+	},
+	"manifest_version": 2,
+	"ResourceFileModulePaths": {
+		"localBasePath": "resources",
+		"remoteExtPath": "MirrorStubs/resources"
+	},
+	"ResourceModules": {
+		"ext.mirrorStubs.hideErrors": {
+			"styles": "hide-errors.css"
+		}
+	}
+}
