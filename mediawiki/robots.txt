@@ -1,0 +1,12 @@
+# Served at /robots.txt (mounted into the mediawiki container, see wiki.yml).
+# This is a small home server: crawl slowly, and only article pages.
+
+User-agent: Reflectionbot
+Disallow: /
+
+User-agent: *
+Crawl-delay: 10
+Disallow: /index.php
+Disallow: /api.php
+Disallow: /search
+Disallow: /wiki/Special:

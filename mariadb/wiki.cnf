@@ -1,6 +1,10 @@
 [mysqld]
 character-set-server     = binary
 skip-name-resolve
+# MediaWiki opens a connection per request. When web workers die (OOM, container restart) the
+# server never sees the close, and with the default 8 h timeout the dead connections filled
+# max_connections ("Too many connections"). Drop idle ones after 5 minutes instead.
+wait_timeout             = 300
 max_allowed_packet       = 1G
 innodb_buffer_pool_size  = 16G
 innodb_log_file_size     = 4G

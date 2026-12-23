@@ -65,6 +65,10 @@ services:
         target: /usr/local/etc/php/conf.d/wiki.ini
         read_only: true
       - type: bind
+        source: /home/thomas/src/wiki/mediawiki/robots.txt
+        target: /var/www/html/robots.txt
+        read_only: true
+      - type: bind
         source: /home/thomas/src/wiki/import
         target: /import
         read_only: true
